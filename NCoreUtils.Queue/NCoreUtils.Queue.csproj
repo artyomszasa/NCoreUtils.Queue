@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>NCoreUtils.Queue</RootNamespace>
-    <AspNetCoreHostingModel>OutOfProcess</AspNetCoreHostingModel>
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
     <TargetLatestRuntimePatch>true</TargetLatestRuntimePatch>
@@ -11,11 +10,11 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="NCoreUtils.AspNetCore.ForwardedHeaders" Version="8.0.0" />
-    <PackageReference Include="NCoreUtils.AspNetCore.Logging" Version="8.1.0-rc00" />
+    <PackageReference Include="NCoreUtils.AspNetCore.ForwardedHeaders" Version="10.0.0-rc00" />
+    <PackageReference Include="NCoreUtils.AspNetCore.Logging" Version="10.0.0-rc01" />
     <PackageReference Include="NCoreUtils.AspNetCore.Proto" Version="$(ProtoVersion)" />
-    <PackageReference Include="NCoreUtils.Extensions.Google.Cloud.PubSub.ServiceAccount" Version="8.1.1" />
-    <PackageReference Include="NCoreUtils.Logging.Google.Fluentd" Version="8.1.0-rc00" />
+    <PackageReference Include="NCoreUtils.Extensions.Google.Cloud.PubSub.ServiceAccount" Version="10.0.0.4" />
+    <PackageReference Include="NCoreUtils.Logging.Google.Fluentd" Version="10.0.0-rc01" />
     <PackageReference Include="NCoreUtils.Proto.Generator" Version="$(ProtoVersion)" PrivateAssets="All" />
   </ItemGroup>
   <ItemGroup>

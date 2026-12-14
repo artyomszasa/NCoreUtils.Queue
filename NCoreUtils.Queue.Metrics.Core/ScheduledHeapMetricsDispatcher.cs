@@ -57,7 +57,11 @@ public class ScheduledHeapMetricsDispatcher(
         metric: metric,
         resource: resource,
         metricKind: MetricKinds.Gauge,
-        point: new(now, value)
+#if NET10_0_OR_GREATER
+        points: new Points(new Point(now, value))
+#else
+        point: new Point(now, value)
+#endif
     );
 
     public async Task RunAsync(CancellationToken cancellationToken)

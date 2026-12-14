@@ -11,6 +11,8 @@ internal partial class SubscriberClient(
     string projectId,
     string subscriptionId,
     ChannelReader<ReceivedMessage> producer,
+    SemaphoreSlim slots,
+    TimeSpan drainTimeout,
     MediaEntryProcessor processor)
 {
     public const int ConcurrentWorkerCount = 24;
@@ -18,6 +20,8 @@ internal partial class SubscriberClient(
     public ILogger<SubscriberClient> Logger { get; } = logger;
 
     public ChannelReader<ReceivedMessage> Producer { get; } = producer;
+
+    public TimeSpan DrainTimeout { get; } = drainTimeout;
 
     public MediaEntryProcessor Processor { get; } = processor;
 
@@ -53,7 +57,13 @@ internal partial class SubscriberClient(
                 .ConfigureAwait(false);
             return status < 400
                 ? Result.Success
-                : Result.Unprocessable("Implementation specific error occured");
+                // not acknowledged --> redelivered once the acknowledge deadline expires
+                : Result.Failure("Implementation specific error occured");
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // interrupted by the shutdown: handled by the caller, message must not be acknowledged
+            throw;
         }
         catch (Exception exn)
         {
@@ -61,40 +71,62 @@ internal partial class SubscriberClient(
         }
     }
 
-    public async Task ProcessAsync(CancellationToken cancellationToken)
+    public async Task ProcessAsync(
+        CancellationToken queueCancellationToken,
+        CancellationToken processingCancellationToken)
     {
-        while (!cancellationToken.IsCancellationRequested)
+        while (!queueCancellationToken.IsCancellationRequested)
         {
             try
             {
-                var receivedMessage = await Producer.ReadAsync(cancellationToken).ConfigureAwait(false);
-                var result = await ProcessSingleMessageAsync(receivedMessage.Message, cancellationToken).ConfigureAwait(false);
-                if (VisitResult(result, receivedMessage.Message.MessageId))
+                var receivedMessage = await Producer.ReadAsync(queueCancellationToken).ConfigureAwait(false);
+                try
                 {
-                    if (receivedMessage.AckId is string ackId)
+                    var result = await ProcessSingleMessageAsync(receivedMessage.Message, processingCancellationToken).ConfigureAwait(false);
+                    if (VisitResult(result, receivedMessage.Message.MessageId))
                     {
-                        try
+                        if (receivedMessage.AckId is string ackId)
                         {
-                            await pubSubClient
-                                .AcknowledgeAsync(projectId, subscriptionId, [ackId], CancellationToken.None)
-                                .ConfigureAwait(false);
-                            Logger.LogSubscriberClientAcknowlegeSuccess(ackId, receivedMessage.Message.MessageId);
+                            try
+                            {
+                                await pubSubClient
+                                    .AcknowledgeAsync(projectId, subscriptionId, [ackId], CancellationToken.None)
+                                    .ConfigureAwait(false);
+                                Logger.LogSubscriberClientAcknowlegeSuccess(ackId, receivedMessage.Message.MessageId);
+                            }
+                            catch (Exception exn)
+                            {
+                                Logger.LogSubscriberClientAcknowlegeFailed(exn, receivedMessage.Message.MessageId);
+                            }
                         }
-                        catch (Exception exn)
+                        else
                         {
-                            Logger.LogSubscriberClientAcknowlegeFailed(exn, receivedMessage.Message.MessageId);
+                            Logger.LogSubscriberClientNoAckId(receivedMessage.Message.MessageId);
                         }
-                    }
-                    else
-                    {
-                        Logger.LogSubscriberClientNoAckId(receivedMessage.Message.MessageId);
                     }
                 }
+                finally
+                {
+                    // worker is free again: another message may be pulled
+                    slots.Release();
+                }
             }
-            catch (OperationCanceledException) { /* noop */ }
+            catch (OperationCanceledException)  when (processingCancellationToken.IsCancellationRequested)
+            {
+                // drain timeout elapsed: the messages that have not been acknowledged will be redelivered
+                Logger.LogShutdownDrainTimedOut(DrainTimeout);
+            }
+            catch (OperationCanceledException) when (queueCancellationToken.IsCancellationRequested)
+            {
+                // pull aborted by the shutdown: nothing has been received, nothing to do
+            }
             catch (Exception exn)
             {
+                // NOTE: OperationCanceledException not caused by the shutdown (e.g. HTTP timeout) is a failure as well
                 Logger.LogSubscriberClientWorkerFailed(exn);
+                await Task.Delay(TimeSpan.FromMilliseconds(250), queueCancellationToken)
+                    .ContinueWith(_ => { /* noop */  }, CancellationToken.None)
+                    .ConfigureAwait(false);
             }
         }
     }

@@ -30,6 +30,10 @@ internal static partial class LoggingExtensions
 
     public const int SubscriberClientPullFailed = 11916;
 
+    public const int ShutdownRequested = 11917;
+
+    public const int ShutdownDrainTimedOut = 11918;
+
     [LoggerMessage(
         EventId = SubscriberClientMessageProcessStarted,
         EventName = nameof(SubscriberClientMessageProcessStarted),
@@ -132,5 +136,17 @@ internal static partial class LoggingExtensions
         Message = "Pub/Sub pull has failed.")]
     public static partial void LogSubscriberClientPullFailed(this ILogger logger, Exception exception);
 
+    [LoggerMessage(
+        EventId = ShutdownRequested,
+        EventName = nameof(ShutdownRequested),
+        Level = LogLevel.Information,
+        Message = "Shutdown requested, stopped pulling messages, messages being processed have {DrainTimeout} to complete.")]
+    public static partial void LogShutdownRequested(this ILogger logger, TimeSpan drainTimeout);
 
+    [LoggerMessage(
+        EventId = ShutdownDrainTimedOut,
+        EventName = nameof(ShutdownDrainTimedOut),
+        Level = LogLevel.Warning,
+        Message = "Messages being processed have not completed within {DrainTimeout} after the shutdown request, unacknowledged messages will be redelivered.")]
+    public static partial void LogShutdownDrainTimedOut(this ILogger logger, TimeSpan drainTimeout);
 }

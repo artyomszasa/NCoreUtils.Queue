@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>NCoreUtils.Queue</RootNamespace>
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
@@ -12,19 +12,15 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <!--
-    <PackageReference Include="Google.Api.Gax.Grpc.GrpcNetClient" Version="3.7.0" />
-    <PackageReference Include="Google.Cloud.PubSub.V1" Version="3.12.0" />
-    -->
-    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
-    <PackageReference Include="NCoreUtils.Extensions.Google.Cloud.Monitoring.ServiceAccount" Version="8.1.6.4-beta02" />
-    <PackageReference Include="NCoreUtils.Extensions.Google.Cloud.PubSub.ServiceAccount" Version="8.1.6.3" />
-    <PackageReference Include="NCoreUtils.Extensions.Google.Cloud.Storage.ServiceAccount" Version="8.1.6.3" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Configuration" Version="8.0.0" />
-    <PackageReference Include="NCoreUtils.Logging" Version="8.1.0-rc00" />
-    <PackageReference Include="NCoreUtils.Logging.Google.Fluentd" Version="8.1.0-rc00" />
-    <PackageReference Include="NCoreUtils.Images.WebService.Client" Version="8.0.0-rc00" />
-    <PackageReference Include="NCoreUtils.Videos.WebService.Client" Version="7.0.0-alpha01" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
+    <PackageReference Include="NCoreUtils.Extensions.Google.Cloud.Monitoring.ServiceAccount" Version="10.0.0.4" />
+    <PackageReference Include="NCoreUtils.Extensions.Google.Cloud.PubSub.ServiceAccount" Version="10.0.0.4" />
+    <PackageReference Include="NCoreUtils.Extensions.Google.Cloud.Storage.ServiceAccount" Version="10.0.0.4" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Configuration" Version="10.0.16" />
+    <PackageReference Include="NCoreUtils.Logging" Version="10.0.0-rc01" />
+    <PackageReference Include="NCoreUtils.Logging.Google.Fluentd" Version="10.0.0-rc01" />
+    <PackageReference Include="NCoreUtils.Images.WebService.Client" Version="10.0.0-rc02" />
+    <PackageReference Include="NCoreUtils.Videos.WebService.Client" Version="10.0.0-rc00" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\NCoreUtils.Queue.Processor.Common\NCoreUtils.Queue.Processor.Common.csproj" />

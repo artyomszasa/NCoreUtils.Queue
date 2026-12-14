@@ -4,4 +4,4 @@ namespace NCoreUtils.Queue.Proto;
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(JsonRootMediaProcessingQueueInfo))]
-public partial class MediaProcessingQueueSerializerContext : JsonSerializerContext { }
+public sealed partial class MediaProcessingQueueSerializerContext : JsonSerializerContext { }
